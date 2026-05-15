@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Upload</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif; 
+            background-color: antiquewhite;
+            /* background-image: url('../static/class-1.jpg'); */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat; 
+            position: relative;
+        }
+
+        h1 {
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        #video, #canvas {
+            margin-bottom: 10px;
+        }
+
+        #snap {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 5px;
+        }
+
+        #uploadButton {
+            display: none; /* Initially hide the Upload button */
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 5px;
+        }
+
+        #uploadForm {
+            text-align: center;
+        }
+
+        /* Watermark styling */
+        .watermark {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background-image: url('../static/watermark.png'); /* Watermark image path */
+            background-size: 150px; /* Adjust size */
+            background-repeat: no-repeat;
+            opacity: 0.5; /* Adjust transparency */
+            width: 150px;  /* Adjust size */
+            height: 150px; /* Adjust size */
+            z-index: -1; /* Place behind content */
+        }
+    </style>
+</head>
+<body>
+    <div class="watermark"></div> <!-- Watermark div -->
+    <h1>Capture and Upload Image</h1>
+    <video id="video" width="320" height="240" autoplay></video>
+    <button id="snap">Capture Photo</button>
+    <canvas id="canvas" width="320" height="240"></canvas>
+    <form action="/upload" id="uploadForm" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="image" id="imageData">
+        <button id="uploadButton" type="submit">Upload Photo</button> <!-- Hidden Upload button -->
+    </form>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const snap = document.getElementById('snap');
+        const imageDataInput = document.getElementById('imageData');
+        const uploadButton = document.getElementById('uploadButton');
+        const context = canvas.getContext('2d');
+
+        // Access the device camera and stream to video element
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then((stream) => {
+                video.srcObject = stream;
+            })
+            .catch((err) => {
+                console.error("Error accessing camera: ", err);
+            });
+
+        // Capture the photo when snap button is clicked
+        snap.addEventListener('click', () => {
+            context.drawImage(video, 0, 0, 320, 240);
+            const imageDataURL = canvas.toDataURL('image/png');
+            imageDataInput.value = imageDataURL;  // Store the image data in hidden input field
+
+            // Show the Upload button after capturing the photo
+            uploadButton.style.display = 'inline-block';
+        });
+    </script>
+</body>
+</html>
